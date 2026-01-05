@@ -712,6 +712,9 @@ void tud_task_ext(uint32_t timeout_ms, bool in_isr) {
         if (0 == epnum) {
           usbd_control_xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
         } else {
+          // Patch: skip endpoint
+          if ((epnum & CFG_TUD_EP_SKIP_MASK) == CFG_TUD_EP_SKIP_MASK)
+              break;
           usbd_class_driver_t const* driver = get_driver(_usbd_dev.ep2drv[epnum][ep_dir]);
           TU_ASSERT(driver,);
 
@@ -968,6 +971,10 @@ static bool process_control_request(uint8_t rhport, tusb_control_request_t const
       uint8_t const ep_addr = tu_u16_low(p_request->wIndex);
       uint8_t const ep_num  = tu_edpt_number(ep_addr);
       uint8_t const ep_dir  = tu_edpt_dir(ep_addr);
+
+      // Patch: skip endpoint
+      if ((ep_num & CFG_TUD_EP_SKIP_MASK) == CFG_TUD_EP_SKIP_MASK)
+          break;
 
       TU_ASSERT(ep_num < TU_ARRAY_SIZE(_usbd_dev.ep2drv) );
       usbd_class_driver_t const * driver = get_driver(_usbd_dev.ep2drv[ep_num][ep_dir]);
@@ -1402,6 +1409,11 @@ void usbd_defer_func(osal_task_func_t func, void* param, bool in_isr) {
 
 bool usbd_edpt_open(uint8_t rhport, tusb_desc_endpoint_t const* desc_ep) {
   rhport = _usbd_rhport;
+
+  // Patch: skip endpoint
+  if ((desc_ep->bEndpointAddress & CFG_TUD_EP_SKIP_MASK) == CFG_TUD_EP_SKIP_MASK) {
+      return true;
+  }
 
   TU_ASSERT(tu_edpt_number(desc_ep->bEndpointAddress) < CFG_TUD_ENDPPOINT_MAX);
   TU_ASSERT(tu_edpt_validate(desc_ep, (tusb_speed_t) _usbd_dev.speed, false));
