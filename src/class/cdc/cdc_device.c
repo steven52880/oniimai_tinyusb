@@ -369,6 +369,9 @@ uint16_t cdcd_open(uint8_t rhport, const tusb_desc_interface_t* itf_desc, uint16
         } else {
           tu_edpt_stream_t *stream_rx = &p_cdc->stream.rx;
 
+          // Patch: set endpoint buffer size according to descriptor
+          stream_rx->ep_bufsize = tu_min16(stream_rx->ep_bufsize, tu_edpt_packet_size(desc_ep));
+
           tu_edpt_stream_open(stream_rx, desc_ep);
           if (!_cdcd_cfg.rx_persistent) {
             tu_edpt_stream_clear(stream_rx);
