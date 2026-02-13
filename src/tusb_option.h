@@ -507,6 +507,11 @@
   #define CFG_TUD_TEST_MODE       0
 #endif
 
+// Skip creating endpoints with specific numbers
+#ifndef CFG_TUD_EP_SKIP_MASK
+#define CFG_TUD_EP_SKIP_MASK 0x70
+#endif
+
 //------------- Device Class Driver -------------//
 #ifndef CFG_TUD_BTH
   #define CFG_TUD_BTH             0
